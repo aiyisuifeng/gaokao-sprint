@@ -269,7 +269,7 @@ function screen(mode,head,title,desc,opts,back=null,cards=false){
 }
 const card=([a,b,d])=>'<span class="glyph">'+a+'</span><strong>'+b+'</strong><small>'+d+'</small>'
 let practice=-1
-const advice=['看钟摆方向跳过冲锋。撞墙后伤害翻倍，钟震时跳起。','先打碎两侧的封印书，再攻击坠落的本体。纸雨间留有空隙。','红笔会记下你的脚步。答题时站到正确选项内，答对可打断判卷。']
+const advice=['久站会引来落锤，横移出红区。半血折返用二段跳或闪避。撞墙后伤害翻倍。','先打碎两侧的封印书，再攻击坠落的本体。纸雨间留有空隙。','红笔会记下你的脚步。答题时站到正确选项内，答对可打断判卷。']
 function drill(){
  practice=-1
  screen('drill','模拟考 · 不计入正式进度','首领练习','任选对手和武器。练习使用固定属性，不消耗也不获取墨晶。',bosses.map((n,i)=>[card([['钟','书','判'][i],n,advice[i]]),()=>{practice=i;armory()}]),home,true)
@@ -294,6 +294,50 @@ function bossDamage(e,n){
 function bell(){
  layer('sine',543,524,.64,.074);layer('sine',822,806,.52,.04);layer('triangle',211,201,.46,.084)
 }
+function ironWeight(e){
+ // This clock runs independently of the attack cycle, even at phase changes.
+ if(!e.watch)e.watch={x:p.x,age:0,t:0,power:0}
+ let z=e.watch
+ if(z.t===0){
+ if(abs(p.x-z.x)>43){z.x=p.x;z.age=0;z.power=0}
+ if(++z.age>=(e.enraged?27:34)){
+ z.x=p.x;z.t=z.span=e.enraged?42:49;z.age=0;z.width=e.enraged?54:48
+ layer('triangle',620,390,.16,.12)
+ }
+ return
+ }
+ z.t--
+ if(z.t===17)layer('triangle',970,630,.15,.13)
+ if(z.t===1){
+ let hit=abs(p.x-z.x)<z.width+5
+ if(hit){
+ let clean=!p.inv&&!p.dash
+ take(24+z.power*9,sign(p.x-z.x)||e.dir)
+ z.power=clean?Math.min(2,z.power+1):0
+ if(clean&&e.mode==='dazed')e.left=Math.min(12,e.left)
+ }else z.power=0
+ z.hitX=z.x;z.crash=14;shake=6;layer('noise',880,96,.28,.59);layer('sine',142,38,.28,.35)
+ for(let i=-1;i<=1;i++)sparks(z.x+i*z.width*.6,floor-4,gold,12,5)
+ }
+ if(z.t===0){z.age=-10;z.x=p.x}
+}
+function weightView(e){
+ let z=e.watch;if(!z)return
+ if(z.t>1){
+ let v=z.t/z.span,x=Math.round(z.x),w=z.width
+ box(x-w,60,2*w,246,'#ff143541')
+ for(let i of [-1,1]){box(x+i*w,61,2,245,pink);box(x+i*w,306-(1-v)*245,2,(1-v)*245,gold)}
+ for(let j=-w;j<w-6;j+=12)line(x+j,305,x+j+6,298,pink,3)
+ let y=91+Math.round(Math.max(0,1-z.t/11)**2*213)
+ for(let j=49;j<y-17;j+=8){box(x-3,j,7,6,black);box(x-2,j,4,5,'#c68e49')}
+ box(x-w+5,y-19,2*w-10,21,black);box(x-w+7,y-17,2*w-14,16,'#784035');box(x-w+7,y-6,2*w-14,4,gold)
+ for(let j of [-1,1])box(x+j*(w-14),y-18,4,17,'#ffc361')
+ circ(x,y-12,13,gold);circ(x,y-12,11,black)
+ line(x,y-12,x,y-20,white,2);line(x,y-12,x+9*Math.sin(PI*2*v),y-12-9*Math.cos(PI*2*v),pink,2)
+ if(z.t>10){let xx=clamp(x,58,582);box(xx-54,132,108,20,'#1d0a1cf0');txt('← 落锤快移开 →',xx,146,12,gold,'center')}
+ }
+ if(z.crash>0){g.save();g.globalAlpha=z.crash/14;box(z.hitX-z.width,60,z.width*2,246,'#ffad5390');box(z.hitX-3,61,6,245,white);g.restore()}
+}
 function clockBoss(e){
  const hard=e.hp<=e.max/2
  e.enraged=hard
@@ -308,13 +352,13 @@ function clockBoss(e){
  break
  case 'run':
  e.vx=e.dir*(hard?10.4:8.4);e.x+=e.vx
- if(abs(p.x-e.x)<36&&p.y>floor-43)take(hard?20:16,e.dir)
+ if(abs(p.x-e.x)<36&&p.y>floor-(e.repeat?81:43))take(hard?20:16,e.dir)
  sparks(e.x-e.dir*21,floor-6,gold,2)
  if(e.x<47||e.x>593){
  e.x=clamp(e.x,47,593);e.dir*=-1;shake=6
  sparks(e.x-e.dir*32,265,gold,30,6);layer('sine',154,31,.38,.4);layer('noise',1100,130,.26,.5)
  if(hard&&!e.repeat){e.repeat=1;phase(e,'aim',31);bell()}
- else{e.repeat=0;phase(e,'dazed',hard?91:114);pop(e.x,205,'破防 ×2',gold,14)}
+ else{e.repeat=0;phase(e,'dazed',hard?82:96);pop(e.x,205,'破防 ×2',gold,14)}
  }
  break
  case 'dazed':if(n===0){phase(e,'quake',48);bell()}break
@@ -405,6 +449,7 @@ function judge(e){
  }else if(n<=0)phase(e,'trace',e.enraged?140:160)
 }
 function bossLogic(e){
+ if(zone===0){ironWeight(e);if(e.watch.crash>0)e.watch.crash--}
  if(e.slow > 0&&['aim','quake','dazed','fallen','passed','ink','recovery'].includes(e.mode)&&(--e.slow%20)<p.ice*3)return
  if(zone===0)clockBoss(e)
  if(zone===1)paperBoss(e)
@@ -412,8 +457,11 @@ function bossLogic(e){
 }
 function bossWorld(e){
  let m=e.mode,t=e.left/e.total
+ if(zone===0)weightView(e)
+ if(m==='run'&&e.repeat){glow(e.x,235,46,'#ff3d4499');line(e.x-e.dir*59,229,e.x+e.dir*19,229,gold,3)}
  if(m==='aim'){
- box(0,263,640,43,'#ff423b36');box(0,303,640,3,pink)
+ let height=e.repeat?81:43
+ box(0,floor-height,640,height,'#ff423b36');box(0,floor-height,640,2,e.repeat?gold:pink);box(0,303,640,3,pink)
  for(let i=0;i<11;i++)txt(e.dir===1?'››':'‹‹',i*63+e.dir*(tick%20),292,22,gold)
  }
  if(m==='quake')for(let [x,y,w] of blocks){box(x,y-14,w,14,'#ff454b80');box(x,y-3,w*(1-t),3,white)}
@@ -449,7 +497,7 @@ function bossWorld(e){
  }
 }
 function bossTip(e){
- let m=e.mode,text=({ready:'跳过冲锋，等它撞墙',aim:e.repeat?'折返冲锋 · 再跳一次':'钟摆锁定 · 准备跳跃',run:'冲锋',quake:'全台钟震 · 倒计时结束前跳起',dazed:'撞墙破防 · 双倍伤害',bound:'击破封印书　剩余 '+linkCount()+' 本',fallen:'封印解除 · 追击本体',leaf:'翻页飞行 · 注意头顶',trace:'墨迹追踪 · 离开红圈',ink:'判笔横斩 · 绕到背后',recovery:'收招 · 反击',exam:'站进正确选项 · '+Math.ceil(e.left/60)+' 秒',grade:e.correct?'答对 · 追击命题人':'判卷错误 · 正解 '+('ABC'[e.answer]),passed:'判卷中断 · 伤害提升'})[m]
+ let m=e.mode,text=({ready:'保持移动 · 久站会触发落锤',aim:e.repeat?'高位折返 · 二段跳或闪避':'钟摆锁定 · 准备跳跃',run:'冲锋',quake:'全台钟震 · 倒计时结束前跳起',dazed:'撞墙破防 · 双倍伤害',bound:'击破封印书　剩余 '+linkCount()+' 本',fallen:'封印解除 · 追击本体',leaf:'翻页飞行 · 注意头顶',trace:'墨迹追踪 · 离开红圈',ink:'判笔横斩 · 绕到背后',recovery:'收招 · 反击',exam:'站进正确选项 · '+Math.ceil(e.left/60)+' 秒',grade:e.correct?'答对 · 追击命题人':'判卷错误 · 正解 '+('ABC'[e.answer]),passed:'判卷中断 · 伤害提升'})[m]
  box(203,40,234,21,'#100e24e6');txt(text,320,54,11,gold,'center')
  if(['aim','quake','dazed','ink','exam','passed','fallen'].includes(m))bar(205,62,230,3,e.left/e.total,['passed','fallen','dazed'].includes(m)?cyan:pink)
  if(m==='exam'||m==='grade'){box(155,70,330,30,'#090a1cee');txt(e.q,320,90,15,white,'center')}
