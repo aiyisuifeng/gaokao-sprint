@@ -21,8 +21,18 @@ main{width:min(1160px,95%);margin:auto;padding:clamp(14px,4vh,54px) 0}header,.ro
 #bubble{position:absolute;left:68%;transform:translateX(-50%);top:5%;background:#fff1cc;color:#3a2c3b;border:2px solid #4b3341;font-weight:bold;padding:4px 10px;border-radius:8px;white-space:nowrap;font-size:clamp(11px,1vw,15px);pointer-events:none}#bubble:after{content:'';position:absolute;left:48%;top:98%;border:6px solid transparent;border-top-color:#fff1cc}
 #gift{top:auto;bottom:6%;right:2%;font-size:12px;padding:6px}#study{gap:9px}#study small{white-space:nowrap}#scene .dust{z-index:-1}
 @media(max-width:550px){#walk button{font-size:12px}#walk svg{width:15px}#hud{padding:1.6% 2%;width:36%;border-width:1px}#study{font-size:16px;letter-spacing:0}#study small{font-size:11px}#traits{gap:3px}#scene #hud strong{font-size:21cqw}.stats small{font-size:12px}#bubble{padding:2px 6px}}
+#help{gap:7px;white-space:nowrap}
+@media(max-width:410px){#help svg{display:none}header{gap:2px}header .row{gap:4px}header button{padding:6px}#help{font-size:13px}.brand{gap:3px}#logo svg{width:30px}h1{font-size:20px;letter-spacing:0}}
+dialog.manual{padding:0;width:min(485px,94vw);overflow:hidden}
+.manual article{max-height:calc(88dvh - 86px);overflow:auto;padding:20px 22px 8px;line-height:1.7;color:#d9def8}
+.manual h2{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.manual details{border-top:1px solid var(--line);padding:10px 0}
+.manual summary{cursor:pointer;color:#fff4d8;font-weight:bold}
+.manual details[open] summary{color:var(--mint);margin-bottom:5px}
+.manual .enter{width:calc(100% - 40px);margin:10px 20px 19px}
+.manual .reset{color:#ffa59f;font-size:13px}
 </style>
-<main><header><div class="brand"><div id="logo"></div><h1>高考<span>冲刺！</span></h1><small id="run"></small></div><div class="row"><button id="awards" aria-label="成就"></button><button id="sound" aria-label="音效"></button><button id="help" aria-label="游戏说明"></button></div></header>
+<main><header><div class="brand"><div id="logo"></div><h1>高考<span>冲刺！</span></h1><small id="run"></small></div><div class="row"><button id="awards" aria-label="成就"></button><button id="sound" aria-label="音效"></button><button id="help" aria-label="说明书"></button></div></header>
 <div class="grid"><section class="left"><div class="box"><div id="scene"><canvas width="180" height="90" id="actor"></canvas><div id="hud"><div id="place"></div><div><strong id="score"></strong> <small>/ 750 分</small></div><div class="row" id="hp"></div><div class="track"><i id="energy"></i></div><div id="traits"></div><div id="rank"></div></div><div id="bubble"></div><button class="yellow" id="gift" hidden>✦ 传纸条</button></div>
 <div id="walk"></div>
 <div class="pad"><div class="stats"><div><small>知识点</small><strong class="gold" id="money"></strong></div><div><small>每次刷题</small><strong id="power"></strong></div><div><small>自动学习 / 秒</small><strong class="mint" id="auto"></strong></div></div>
@@ -45,7 +55,7 @@ lab:'5,1,6,2 6,3,1,5 9,3,1,5 5,7,6,2 4,9,8,2 3,11,10,2 2,13,12,2 6,10,2,2,ffffff
 leaf:'10,2,4,9 6,4,5,9 3,7,5,6 2,13,3,2 5,11,2,2,24445a 7,9,2,2,24445a 9,7,2,2,24445a',
 gem:'6,1,4,3 4,4,8,2 2,6,12,4 4,10,8,2 6,12,4,3 6,5,2,3,fff6d8'}
 function icon(name,c='ffce62',size=22){return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 16 16" shape-rendering="crispEdges">'+art[name].split(' ').map(s=>{let [x,y,w,h,f]=s.split(',');return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="#'+(f||c)+'"/>'}).join('')+'</svg>'}
-$('logo').innerHTML=icon('book','ff846f',38);$('awards').innerHTML=icon('cup')+'<span>成就</span>';$('help').innerHTML=icon('help','edeaff');$('pen').innerHTML=icon('pen','593753',28)
+$('logo').innerHTML=icon('book','ff846f',38);$('awards').innerHTML=icon('cup')+'<span>成就</span>';$('help').innerHTML=icon('book','ffce62',20)+'说明书';$('pen').innerHTML=icon('pen','593753',28)
 for(let i=0;i<22;i++){let d=document.createElement('i');d.className='dust';d.style.cssText='top:'+Math.random()*110+'%;left:'+Math.random()*95+'%;animation-delay:-'+Math.random()*6+'s';$('scene').append(d)}
 const subjects=['语文','数学','英语','物理','化学','生物'],colors=['ff9085','75bafe','ffc75a','bda0ff','63dbdf','8ddd91'],icons=['book','ruler','abc','bolt','lab','leaf'],gear=['速写中性笔','错题整理本','单词随身听','真题全家桶','同桌互助组','学霸答疑班'],fees=[30,50,240,700,2200,6500],gain=[2,3,13,35,110,360],limits=[360,440,520,600,680,730],names=['开学摸底','期中联考','期末统考','一模','二模','三模'],perks=['下笔如飞','过目不忘','举一反三','同桌助攻','考场直觉','心流大师'],desc=['每级刷题收益 +80%','每级自动收益 +70%','每级学科价格降低 10%','每级装备价格降低 12%','每级暴击率 +10%','每级心流延长 5 秒']
 const key='gaokao-sprint-v1',fresh=()=>({cash:0,l:Array(6).fill(0),g:Array(6).fill(0),t:Array(6).fill(0),stage:0,clicks:0,flow:0,perfect:0,best:0,stars:0,run:1,mute:false,time:Date.now(),exam:null,hours:0,seconds:0,cards:[],offers:[],won:0,plays:[0,0,0],album:[],mode:0,errors:[],peak:0,history:[],chain:0,lastGame:-1,focus:0,place:0,energy:100,attributes:[0,0,0,0],ap:2,xp:0,day:1,snack:0,sports:0,used:0,bonds:[0,0,0,0],met:0})
@@ -94,7 +104,27 @@ $('scene').onclick=e=>{if(!e.target.closest('button'))hit()}
 document.onkeydown=e=>{if(e.code==='Space'&&!dlg.open&&(!e.repeat||(!s.place&&s.energy))){e.preventDefault();hit()}}
 function audioIcon(){$('sound').innerHTML=icon('sound',s.mute?'79819e':'71e4c6')+(s.mute?'×':'')}
 $('sound').onclick=()=>{s.mute=!s.mute;audioIcon();beep();save()}
-$('help').onclick=()=>modal('自习室指南','① 长按刷题或按空格，攒够知识点后点击 ◆ 价格升级。连刷 25 次触发心流，基础暴击率 8%，基础暴击收益 ×5。\n每 3 次刷题耗 1 精力，耗 60 点获得 1 点属性。在教室以外点击休息加点。自动学习不消耗精力。每天可在教室以外互动一次，伙伴默契满 3 后解锁本学年加成。\n② 装备可以加快刷题或自动学习。离线最多结算 4 小时的基础自动收益。\n③ 参加专项训练或自动自习攒学时。模考每次给 1 点天赋与一次选卡机会，每战胜 3 位对手再得 1 点天赋。\n④ 高考每错一题扣 5 分。领取通知书后开启新学年，保留图鉴、成就与星星。所有院校与录取要求均为虚构。\n当前传承加成 +'+Math.round(s.stars*16+(s.legacy||0)*100)+'%。',[['回去刷题'],['清空存档',()=>modal('确定清空全部进度？','学年、星星和成就也会清空。',[['取消'],['确定清空',()=>{s=fresh();reset()}]])]])
+function showManual(){
+ if(dlg.open)return
+ stop();session++;dlg.classList.add('manual')
+ dlg.setAttribute('aria-labelledby','guideTitle')
+ dlg.innerHTML=`<article><h2 id="guideTitle">${icon('book','ffce62',28)}游戏说明书</h2>
+ <div style="margin-bottom:14px">从 300 分出发，通过六场模考，参加高考并填报志愿。满分 <b>750 分</b>。</div>
+ <details open><summary>01　第一次刷题</summary>长按「刷题」或按住空格键，攒够 <b>18 知识点</b>，点学科旁的 ◆ 升级。推荐先升英语，之后每秒都能自动赚知识点。连续刷题 25 次可触发三倍心流。</details>
+ <details><summary>02　精力、休息与加点</summary>初始每刷 3 次题消耗 1 精力，每消耗 60 精力获得 1 属性点。点场景下方的卧室、操场或小卖部，再点「休息 · 加点 · 互动」。睡觉能回满精力，慢跑能恢复 50 点，汽水能恢复 70 点。<br>体力提高精力上限，专注增强刷题，记忆增强自动学习，灵感提高暴击率。每天可互动一次，默契达到 3 就能解锁伙伴加成。</details>
+ <details><summary>03　训练、模考与能力卡</summary>分数和学时都达标后就能模考。自动自习能积累学时，也可以消耗 12 精力参加专项训练，轮换项目有额外奖励。<br>模考普通场答对 2 题获胜，精英场需全对。输了也能晋级。每场可选一张能力卡并获得 1 点天赋，每胜 3 场再得 1 点。</details>
+ <details><summary>04　高考、志愿与新学年</summary>高考六科各一题，通常每错一题扣 5 分。可以重考，保留本届最高分。每学年只能确认一所学校，所有学校和分数线均为虚构。新学年保留图鉴、成就和传承星星，当前传承加成 <b>+${Math.round(s.stars*16+(s.legacy||0)*100)}%</b>。</details>
+ <details><summary>05　自动学习与存档管理</summary>购买学习装备可提升收益。自动学习不消耗精力，离线最多结算 4 小时。进度保存在当前浏览器里，清除网站数据会丢失进度。<button class="reset">清空存档</button></details>
+ </article><button class="yellow enter" autofocus>进入游戏</button>`
+ function cleanup(){dlg.classList.remove('manual');dlg.removeAttribute('aria-labelledby');dlg.removeEventListener('cancel',cleanup)}
+ function closeGuide(){cleanup();dlg.close()}
+ dlg.addEventListener('cancel',cleanup)
+ dlg.querySelector('.enter').onclick=closeGuide
+ dlg.querySelector('.reset').onclick=()=>{closeGuide();modal('确定清空全部进度？','学年、星星和成就也会清空。',[['取消'],['确定清空',()=>{s=fresh();reset()}]])}
+ dlg.showModal()
+}
+$('help').onclick=showManual
+window.addEventListener('pageshow',showManual)
 $('awards').onclick=()=>{let a=[['奋笔疾书','累计刷题 100 次',s.clicks>=100],['人题合一','触发 5 次心流',s.flow>=5],['满分答卷','模考全对一次',s.perfect],['金榜题名','高考达到 700 分',s.best>=700],['六边形战士','高考满分',s.best===750],['再战一年','开启第 2 学年',s.run>1]];modal('成就 '+a.filter(x=>x[2]).length+' / 6',a.map(([n,d,y])=>(y?'🏆':'◇')+' '+n+'　'+d).join('\n')+'\n\n历届最高 '+s.best+' 分　传承星星 '+s.stars+' 颗',[['继续学习']])}
 const pool=[
 ['“落霞与孤鹜齐飞”的下一句是','秋水共长天一色','长河落日圆','江清月近人'],
